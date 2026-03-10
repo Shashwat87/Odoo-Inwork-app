@@ -19,7 +19,9 @@ export const useDeliveries = () => {
             setError(null);
 
             const pickings = await odoo.fetchPickings();
-            const mappedDeliveries: Delivery[] = pickings.map((p: any) => {
+
+            // Enrich pickings in parallel for atomic state updates
+            const enrichedDeliveries: Delivery[] = await Promise.all(pickings.map(async (p: any) => {
                 let status: Delivery['status'] = 'Pending';
                 if (p.state === 'done') status = 'Delivered';
                 else if (p.state === 'assigned') status = 'Pending';
@@ -27,65 +29,50 @@ export const useDeliveries = () => {
                 else if (p.state === 'cancel') status = 'Failed';
                 else status = 'In Transit';
 
-                return {
+                const delivery: Delivery = {
                     id: p.id.toString(),
                     companyName: Array.isArray(p.partner_id) ? p.partner_id[1] : 'No Company',
                     status,
                     priority: p.priority === '1' ? 'Urgent' : p.priority === '2' ? 'High Priority' : 'Normal',
-                    address: 'Fetching address...',
+                    address: 'No Address',
                     reference: p.name,
                     items: p.move_ids_without_package?.length || 0,
                     weight: p.weight ? `${p.weight} kg` : 'N/A',
                     timeRange: p.scheduled_date ? new Date(p.scheduled_date).toLocaleString() : 'N/A',
                     notes: p.origin ? `Origin: ${p.origin}` : '',
-                    phone: 'N/A',
+                    phone: 'No Phone',
                     scheduledDate: p.scheduled_date || '',
                     driver: p.user_id ? (Array.isArray(p.user_id) ? p.user_id[1] : p.user_id.name) : 'No Driver',
                     lines: []
                 };
-            });
 
-            setDeliveries(mappedDeliveries);
-
-            // Fetch details enrichment
-            pickings.forEach(async (p: any, index: number) => {
                 try {
-                    if (Array.isArray(p.partner_id)) {
-                        const partner = await odoo.getPartnerDetails(p.partner_id[0]);
-                        setDeliveries(prev => {
-                            const updated = [...prev];
-                            if (updated[index]) {
-                                updated[index] = {
-                                    ...updated[index],
-                                    address: partner.contact_address_complete || 'No Address',
-                                    phone: partner.phone || 'No Phone'
-                                };
-                            }
-                            return updated;
-                        });
+                    // Parallel enrichment: Partner info and Move details
+                    const [partner, moves] = await Promise.all([
+                        Array.isArray(p.partner_id) ? odoo.getPartnerDetails(p.partner_id[0]) : Promise.resolve(null),
+                        (p.move_ids_without_package?.length > 0) ? odoo.fetchMoveDetails(p.move_ids_without_package) : Promise.resolve([])
+                    ]);
+
+                    if (partner) {
+                        delivery.address = partner.contact_address_complete || 'No Address';
+                        delivery.phone = partner.phone || 'No Phone';
                     }
 
-                    if (p.move_ids_without_package?.length > 0) {
-                        const moves = await odoo.fetchMoveDetails(p.move_ids_without_package);
-                        setDeliveries(prev => {
-                            const updated = [...prev];
-                            if (updated[index]) {
-                                updated[index] = {
-                                    ...updated[index],
-                                    lines: moves.map((m: any) => ({
-                                        id: m.id,
-                                        name: Array.isArray(m.product_id) ? m.product_id[1] : (m.product_id?.name || 'Unknown Product'),
-                                        qty: m.quantity_done || 0
-                                    }))
-                                };
-                            }
-                            return updated;
-                        });
+                    if (moves) {
+                        delivery.lines = moves.map((m: any) => ({
+                            id: m.id,
+                            name: Array.isArray(m.product_id) ? m.product_id[1] : (m.product_id?.name || 'Unknown Product'),
+                            qty: m.quantity_done || 0
+                        }));
                     }
                 } catch (e) {
-                    console.error('Error fetching details', e);
+                    console.error(`Error enriching delivery ${p.id}:`, e);
                 }
-            });
+
+                return delivery;
+            }));
+
+            setDeliveries(enrichedDeliveries);
 
         } catch (e: any) {
             setError(e.message || 'Failed to connect to Odoo');
