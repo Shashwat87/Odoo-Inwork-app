@@ -1,0 +1,52 @@
+Cloud Deployment Guide: Ionic/Vite App
+
+Recommended OS: Ubuntu Server (24.04 or 22.04 LTS)
+
+Step 1: Build the Project Locally
+Open your terminal on your Mac and go to your project folder:
+cd /Users/felixmeier/Desktop/ionic/calculator
+
+Then build the app:
+npm run build
+(This creates the 'dist' folder)
+
+Step 2: Set Up the Server
+Connect to your cloud server via SSH:
+ssh root@138.201.191.109
+
+Install Nginx:
+sudo apt update
+sudo apt install nginx -y
+
+Step 3: Transfer Your Files
+Go back to your local terminal (not inside the SSH). Make sure you are still in the project folder:
+cd /Users/felixmeier/Desktop/ionic/calculator
+
+Then run the scp command:
+scp -r ./dist/* root@138.201.191.109:/var/www/html/
+
+Step 4: Configure for Single Page App (SPA) & CORS Proxy
+On the server (inside SSH), edit the Nginx configuration:
+1. Run: sudo nano /etc/nginx/sites-available/default
+2. Find the 'server { ... }' block and update the 'location /' block, and add the 'location /jsonrpc' block:
+
+   location / {
+       try_files $uri $uri/ /index.html;
+   }
+
+   location /jsonrpc {
+       proxy_pass https://felixfletscher-app20261.odoo.com/jsonrpc;
+       proxy_set_header Host felixfletscher-app20261.odoo.com;
+       proxy_set_header X-Real-IP $remote_addr;
+       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header X-Forwarded-Proto $scheme;
+   }
+
+3. Save (CTRL+O, Enter) and Exit (CTRL+X).
+
+Step 5: Restart and Go Live
+Check the config and restart Nginx:
+sudo nginx -t
+sudo systemctl restart nginx
+
+Access: Open http://138.201.191.109 in your browser.

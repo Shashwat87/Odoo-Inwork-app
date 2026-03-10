@@ -1,0 +1,124 @@
+.login-content {
+    --background: #f4f5f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-toolbar {
+    --background: white;
+    --color: #333;
+    text-align: center;
+}
+
+.login-container {
+    max-width: 450px;
+    width: 90%;
+    margin: 40px auto;
+    padding: 32px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f0f0f0;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.logo-circle {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #ff8c00 0%, #ff5e00 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 12px rgba(255, 140, 0, 0.3);
+}
+
+.logo-text {
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.login-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #333;
+}
+
+.login-header p {
+    margin: 8px 0 0;
+    color: #888;
+    font-size: 0.95rem;
+}
+
+.login-form {
+    padding: 0;
+    background: transparent !important;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group ion-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 8px !important;
+}
+
+.custom-input-item {
+    --background: #f9f9fb;
+    --color: black;
+    --border-radius: 12px;
+    --padding-start: 12px;
+    --inner-padding-end: 12px;
+    border: 1px solid #eee;
+    margin-top: 4px;
+    transition: border-color 0.2s ease;
+}
+
+.custom-input-item ion-icon {
+    color: #999;
+    font-size: 1.2rem;
+    margin-right: 8px;
+}
+
+.custom-input-item ion-input {
+    color: black;
+}
+
+.custom-input-item:focus-within {
+    border-color: #ff8c00;
+}
+
+.login-button {
+    margin-top: 32px;
+    --background: #ff8c00;
+    --background-hover: #e67e00;
+    --background-activated: #cc7000;
+    --border-radius: 12px;
+    --box-shadow: 0 4px 12px rgba(255, 140, 0, 0.2);
+    height: 54px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-transform: none;
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 0.85rem;
+}
+
+.login-footer p {
+    margin: 0;
+}
