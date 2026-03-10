@@ -14,7 +14,10 @@ import {
 import { documentTextOutline, checkmarkCircleOutline } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import './Details.css';
+import '../css/Details.css';
+
+// Constants
+import { appPageRoute } from '../constants/appPageRoute';
 
 // Hooks
 import { useDeliveryDetails } from '../features/details/hooks/useDeliveryDetails';
@@ -92,7 +95,7 @@ const Details: React.FC = () => {
             <IonHeader className="ion-no-border">
                 <IonToolbar className="delivery-toolbar">
                     <IonButtons slot="start">
-                        <IonBackButton defaultHref="/home" />
+                        <IonBackButton defaultHref={appPageRoute.home} />
                     </IonButtons>
                     <IonTitle>{details?.name || 'Delivery Details'}</IonTitle>
                 </IonToolbar>

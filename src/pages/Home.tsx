@@ -21,7 +21,7 @@ import {
 } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
 import { useHistory } from 'react-router-dom';
-import './Home.css';
+import '../css/Home.css';
 
 // Hooks
 import { useDeliveries } from '../features/home/hooks/useDeliveries';
@@ -31,6 +31,7 @@ import DeliveryFilter from '../features/home/components/DeliveryFilter';
 import DeliveryList from '../features/home/components/DeliveryList';
 import AddDeliveryModal from '../features/home/components/AddDeliveryModal';
 import { Delivery } from '../features/home/types';
+import { appPageRoute } from '../constants/appPageRoute';
 
 export default function Home() {
   const history = useHistory();
@@ -118,7 +119,7 @@ export default function Home() {
           setExpandedId={setExpandedId}
           handleUpdateLineQty={handleUpdateLineQty}
           handleValidateDelivery={handleValidateDelivery}
-          onCardClick={(id) => history.push(`/details/${id}`)}
+          onCardClick={(id) => history.push(appPageRoute.details(id))}
         />
 
         <IonFab vertical="bottom" horizontal="end" slot="fixed">

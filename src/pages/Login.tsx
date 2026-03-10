@@ -24,7 +24,8 @@ import {
 import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { OdooService, OdooConfig } from '../services/odooService';
-import './Login.css';
+import { appPageRoute } from '../constants/appPageRoute';
+import '../css/Login.css';
 
 const Login: React.FC = () => {
     const history = useHistory();
@@ -60,7 +61,7 @@ const Login: React.FC = () => {
 
             const service = new OdooService(finalConfig);
             const loginResult = await service.graphqlLogin();
-            
+
             if (loginResult.success) {
                 OdooService.setConfig({
                     ...finalConfig,
@@ -68,7 +69,7 @@ const Login: React.FC = () => {
                     userId: loginResult.userId,
                     userName: loginResult.userName
                 });
-                history.push('/home');
+                history.push(appPageRoute.home);
             } else {
                 setError(loginResult.error || 'Login failed. Please check your credentials.');
             }

@@ -1,8 +1,10 @@
 import { useState, useCallback, useMemo } from 'react';
+import { useHistory } from 'react-router-dom';
 import { OdooService } from '../../../services/odooService';
 import { Delivery, DeliveryStatus } from '../types';
 
 export const useDeliveries = () => {
+    const history = useHistory();
     const [deliveries, setDeliveries] = useState<Delivery[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -95,12 +97,12 @@ export const useDeliveries = () => {
     const handleLogout = useCallback(async () => {
         try {
             await odoo.graphqlLogout();
-            window.location.href = '/login';
+            history.push('/login');
         } catch (e) {
             console.warn("Logout error", e);
-            window.location.href = '/login';
+            history.push('/login');
         }
-    }, [odoo]);
+    }, [odoo, history]);
 
     const handleUpdateLineQty = useCallback((pickingId: string, lineId: number, newQty: number) => {
         setDeliveries(prev => prev.map(d => {

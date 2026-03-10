@@ -1,10 +1,6 @@
-import { Redirect, Route } from 'react-router-dom';
 import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import Home from './pages/Home';
-import Details from './pages/Details';
-import Login from './pages/Login';
-import { OdooService } from './services/odooService';
+import AppRoutes from './routes/AppRoutes';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -39,24 +35,11 @@ import './theme/variables.css';
 setupIonicReact();
 
 const App: React.FC = () => {
-  const hasConfig = !!OdooService.getConfig();
-
   return (
     <IonApp>
       <IonReactRouter>
         <IonRouterOutlet>
-          <Route exact path="/login">
-            <Login />
-          </Route>
-          <Route exact path="/home">
-            <Home />
-          </Route>
-          <Route exact path="/details/:id">
-            <Details />
-          </Route>
-          <Route exact path="/">
-            {hasConfig ? <Redirect to="/home" /> : <Redirect to="/login" />}
-          </Route>
+          <AppRoutes />
         </IonRouterOutlet>
       </IonReactRouter>
     </IonApp>
